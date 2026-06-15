@@ -14,14 +14,20 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import Colors, { tokens } from '@/constants/colors';
 import { useAlerts, getSeverity } from '@/context/AlertsContext';
 import { DetectionMap } from '@/components/DetectionMap';
+import {
+  ScreenContainer,
+  GlassCard,
+  AlertBadge,
+  ConfidenceBar,
+} from '@/components/VisualComponents';
 
 function severityColor(severity: string) {
   if (severity === 'CRITICAL') return Colors.alertRed;
-  if (severity === 'WARNING') return Colors.severityWarning;
-  return Colors.amber;
+  if (severity === 'WARNING') return Colors.accent;
+  return Colors.primary;
 }
 
 function formatDateTime(isoString: string): string {
@@ -50,26 +56,12 @@ export default function AlertDetailScreen() {
 
   if (!alert) {
     return (
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: colors.background,
-            justifyContent: 'center',
-            alignItems: 'center',
-          },
-        ]}
-      >
+      <ScreenContainer style={styles.centerContainer}>
         <MaterialCommunityIcons name="elephant" size={48} color={colors.subtext} />
-        <Text
-          style={[
-            styles.notFoundText,
-            { color: colors.subtext, fontFamily: 'Inter_500Medium' },
-          ]}
-        >
-          Alert not found
+        <Text style={[styles.notFoundText, { color: colors.subtext }]}>
+          Alert Details Not Located
         </Text>
-      </View>
+      </ScreenContainer>
     );
   }
 
@@ -88,233 +80,167 @@ export default function AlertDetailScreen() {
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={{ paddingBottom: bottomPad + 40 }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Detection Image */}
-      <Image
-        source={{ uri: alert.image_url }}
-        style={styles.heroImage}
-        contentFit="cover"
-        transition={300}
-      />
-
-      {/* Alert Banner */}
-      <View style={[styles.alertBanner, { backgroundColor: confColor }]}>
-        <MaterialCommunityIcons name="elephant" size={18} color="#fff" />
-        <Text style={[styles.alertBannerText, { fontFamily: 'Inter_700Bold' }]}>
-          {severity} ALERT — Elephant Detected
-        </Text>
-      </View>
-
-      <View style={styles.body}>
-        {/* Confidence */}
-        <View
-          style={[
-            styles.confCard,
-            { backgroundColor: colors.card, borderColor: colors.cardBorder },
-          ]}
-        >
-          <View style={styles.confLeft}>
-            <Text
-              style={[
-                styles.confLabel,
-                { color: colors.subtext, fontFamily: 'Inter_500Medium' },
-              ]}
-            >
-              Detection System
-            </Text>
-            <Text
-              style={[
-                styles.confSubLabel,
-                { color: colors.text, fontFamily: 'Inter_600SemiBold' },
-              ]}
-            >
-              {severity} CONFIDENCE
-            </Text>
-          </View>
-          <View style={[styles.confBadge, { backgroundColor: `${confColor}22` }]}>
-            <Text
-              style={[
-                styles.confPercent,
-                { color: confColor, fontFamily: 'Inter_700Bold' },
-              ]}
-            >
-              {Math.round(conf * 100)}%
-            </Text>
+    <ScreenContainer>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ paddingBottom: bottomPad + 40 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Detection Image */}
+        <View style={styles.imageWrapper}>
+          <Image
+            source={{ uri: alert.image_url }}
+            style={styles.heroImage}
+            contentFit="cover"
+            transition={300}
+          />
+          {/* Badge Overlay */}
+          <View style={styles.imageOverlay}>
+            <AlertBadge severity={severity} />
           </View>
         </View>
 
-        {/* Info rows */}
-        <View
-          style={[
-            styles.infoCard,
-            { backgroundColor: colors.card, borderColor: colors.cardBorder },
-          ]}
-        >
-          <View style={styles.infoRow}>
-            <View
-              style={[
-                styles.infoIcon,
-                { backgroundColor: 'rgba(245,166,35,0.12)' },
-              ]}
-            >
-              <Ionicons name="time" size={16} color={Colors.amber} />
-            </View>
-            <View style={styles.infoContent}>
-              <Text
-                style={[
-                  styles.infoLabel,
-                  { color: colors.subtext, fontFamily: 'Inter_400Regular' },
-                ]}
-              >
-                Timestamp
-              </Text>
-              <Text
-                style={[
-                  styles.infoValue,
-                  { color: colors.text, fontFamily: 'Inter_500Medium' },
-                ]}
-              >
-                {formatDateTime(alert.timestamp)}
-              </Text>
-            </View>
-          </View>
-          <View style={[styles.divider, { backgroundColor: colors.cardBorder }]} />
-          <View style={styles.infoRow}>
-            <View
-              style={[
-                styles.infoIcon,
-                { backgroundColor: 'rgba(45,190,108,0.12)' },
-              ]}
-            >
-              <Ionicons name="location" size={16} color={Colors.accent} />
-            </View>
-            <View style={styles.infoContent}>
-              <Text
-                style={[
-                  styles.infoLabel,
-                  { color: colors.subtext, fontFamily: 'Inter_400Regular' },
-                ]}
-              >
-                GPS Coordinates
-              </Text>
-              <Text
-                style={[
-                  styles.infoValue,
-                  { color: colors.text, fontFamily: 'Inter_500Medium' },
-                ]}
-              >
-                {alert.latitude.toFixed(6)}, {alert.longitude.toFixed(6)}
-              </Text>
-            </View>
-          </View>
-          <View style={[styles.divider, { backgroundColor: colors.cardBorder }]} />
-          <View style={styles.infoRow}>
-            <View
-              style={[
-                styles.infoIcon,
-                { backgroundColor: 'rgba(224,59,59,0.12)' },
-              ]}
-            >
-              <Ionicons name="analytics" size={16} color={Colors.alertRed} />
-            </View>
-            <View style={styles.infoContent}>
-              <Text
-                style={[
-                  styles.infoLabel,
-                  { color: colors.subtext, fontFamily: 'Inter_400Regular' },
-                ]}
-              >
-                Alert ID
-              </Text>
-              <Text
-                style={[
-                  styles.infoValue,
-                  { color: colors.text, fontFamily: 'Inter_500Medium' },
-                ]}
-              >
-                #{alert.id}
-              </Text>
-            </View>
-          </View>
+        {/* Alert Banner */}
+        <View style={[styles.alertBanner, { backgroundColor: isDark ? 'rgba(23, 37, 43, 0.95)' : '#FFFFFF', borderLeftColor: confColor, borderBottomColor: colors.cardBorder }]}>
+          <MaterialCommunityIcons name="elephant" size={20} color={confColor} />
+          <Text style={[styles.alertBannerText, { color: colors.text }]}>
+            {severity} ALERT · SIGHTING CONFIRMED
+          </Text>
         </View>
 
-        {/* Map */}
-        <View
-          style={[
-            styles.mapCard,
-            { backgroundColor: colors.card, borderColor: colors.cardBorder },
-          ]}
-        >
-          <Text
-            style={[
-              styles.mapTitle,
-              { color: colors.text, fontFamily: 'Inter_600SemiBold' },
+        <View style={styles.body}>
+          {/* Confidence Analytics Card */}
+          <GlassCard style={styles.confCard}>
+            <View style={styles.confLeft}>
+              <Text style={[styles.confLabel, { color: colors.subtext }]}>
+                TELEMETRY EVALUATION
+              </Text>
+              <Text style={[styles.confSubLabel, { color: colors.text }]}>
+                Sensor confidence match verified
+              </Text>
+            </View>
+            <ConfidenceBar confidence={conf} style={styles.barStyle} />
+          </GlassCard>
+
+          {/* Info rows */}
+          <GlassCard style={styles.infoCard}>
+            <View style={styles.infoRow}>
+              <View style={[styles.infoIcon, { backgroundColor: 'rgba(247, 181, 56, 0.1)' }]}>
+                <Ionicons name="time" size={16} color={Colors.accent} />
+              </View>
+              <View style={styles.infoContent}>
+                <Text style={[styles.infoLabel, { color: colors.subtext }]}>
+                  TIMESTAMP LOGGED
+                </Text>
+                <Text style={[styles.infoValue, { color: colors.text }]}>
+                  {formatDateTime(alert.timestamp)}
+                </Text>
+              </View>
+            </View>
+            
+            <View style={[styles.divider, { backgroundColor: colors.cardBorder }]} />
+            
+            <View style={styles.infoRow}>
+              <View style={[styles.infoIcon, { backgroundColor: 'rgba(36, 195, 106, 0.1)' }]}>
+                <Ionicons name="location" size={16} color={Colors.primary} />
+              </View>
+              <View style={styles.infoContent}>
+                <Text style={[styles.infoLabel, { color: colors.subtext }]}>
+                  GEOGRAPHIC COORDINATES
+                </Text>
+                <Text style={[styles.infoValue, { color: colors.text }]}>
+                  {alert.latitude.toFixed(6)}N, {alert.longitude.toFixed(6)}E
+                </Text>
+              </View>
+            </View>
+            
+            <View style={[styles.divider, { backgroundColor: colors.cardBorder }]} />
+            
+            <View style={styles.infoRow}>
+              <View style={[styles.infoIcon, { backgroundColor: 'rgba(255, 90, 90, 0.1)' }]}>
+                <Ionicons name="analytics" size={16} color={Colors.alertRed} />
+              </View>
+              <View style={styles.infoContent}>
+                <Text style={[styles.infoLabel, { color: colors.subtext }]}>
+                  TELEMETRY ALERT ID
+                </Text>
+                <Text style={[styles.infoValue, { color: colors.text }]}>
+                  #{alert.id.toUpperCase()}
+                </Text>
+              </View>
+            </View>
+          </GlassCard>
+
+          {/* Map Section */}
+          <GlassCard style={styles.mapCard}>
+            <Text style={[styles.mapTitle, { color: colors.text }]}>
+              GIS Tracking Sector
+            </Text>
+            <View style={styles.mapContainer}>
+              <DetectionMap
+                latitude={alert.latitude}
+                longitude={alert.longitude}
+                confidence={alert.confidence}
+              />
+            </View>
+          </GlassCard>
+
+          {/* Open in Maps button */}
+          <Pressable
+            onPress={openInMaps}
+            style={({ pressed }) => [
+              styles.mapsBtn,
+              { backgroundColor: Colors.primary, opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            Detection Location
-          </Text>
-          <DetectionMap
-            latitude={alert.latitude}
-            longitude={alert.longitude}
-            confidence={alert.confidence}
-          />
+            <Ionicons name="navigate" size={18} color="#0B1012" />
+            <Text style={styles.mapsBtnText}>
+              Launch External Navigation Maps
+            </Text>
+          </Pressable>
         </View>
-
-        {/* Open in Maps button */}
-        <Pressable
-          onPress={openInMaps}
-          style={({ pressed }) => [
-            styles.mapsBtn,
-            { backgroundColor: Colors.accent, opacity: pressed ? 0.85 : 1 },
-          ]}
-        >
-          <Ionicons name="navigate" size={18} color="#0B1012" />
-          <Text style={[styles.mapsBtnText, { fontFamily: 'Inter_600SemiBold' }]}>
-            Open in Maps
-          </Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  heroImage: { width: '100%', height: 260 },
+  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
+  imageWrapper: {
+    position: 'relative',
+    width: '100%',
+    height: 280,
+  },
+  heroImage: { width: '100%', height: '100%' },
+  imageOverlay: {
+    position: 'absolute',
+    top: tokens.spacing.md,
+    right: tokens.spacing.md,
+  },
   alertBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingVertical: 14,
+    borderLeftWidth: 4,
+    borderBottomWidth: 1,
   },
-  alertBannerText: { fontSize: 16, color: '#fff' },
-  body: { paddingHorizontal: 20, paddingTop: 8, gap: 14 },
-  notFoundText: { fontSize: 16, marginTop: 12 },
+  alertBannerText: { fontSize: 13, fontFamily: 'Inter_700Bold', letterSpacing: 0.5 },
+  body: { paddingHorizontal: 20, paddingTop: 16, gap: 16 },
+  notFoundText: { fontSize: 16, fontFamily: 'Inter_600SemiBold' },
   confCard: {
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    gap: tokens.spacing.md,
   },
-  confLeft: { gap: 4 },
-  confLabel: { fontSize: 14 },
-  confSubLabel: { fontSize: 16 },
-  confBadge: {
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: 24,
+  confLeft: { gap: tokens.spacing.xs },
+  confLabel: { fontSize: 10, fontFamily: 'Inter_700Bold', letterSpacing: 0.5 },
+  confSubLabel: { fontSize: 13, fontFamily: 'Inter_400Regular' },
+  barStyle: {
+    width: '100%',
   },
-  confPercent: { fontSize: 28 },
   infoCard: {
-    borderRadius: 14,
-    borderWidth: 1,
+    padding: 0,
     overflow: 'hidden',
   },
   infoRow: {
@@ -324,29 +250,32 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   infoIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 34,
+    height: 34,
+    borderRadius: tokens.borderRadius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoContent: { flex: 1, gap: 3 },
-  infoLabel: { fontSize: 12 },
-  infoValue: { fontSize: 14 },
-  divider: { height: 1, marginHorizontal: 14 },
+  infoContent: { flex: 1, gap: 2 },
+  infoLabel: { fontSize: 9, fontFamily: 'Inter_700Bold', letterSpacing: 0.5 },
+  infoValue: { fontSize: 14, fontFamily: 'Inter_500Medium' },
+  divider: { height: 1 },
   mapCard: {
-    borderRadius: 14,
-    borderWidth: 1,
+    padding: 0,
     overflow: 'hidden',
   },
-  mapTitle: { fontSize: 15, padding: 14 },
+  mapTitle: { fontSize: 13, fontFamily: 'Inter_700Bold', padding: 14, letterSpacing: 0.5 },
+  mapContainer: {
+    height: 200,
+    width: '100%',
+  },
   mapsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    paddingVertical: 16,
-    borderRadius: 14,
+    paddingVertical: 14,
+    borderRadius: tokens.borderRadius.sm,
   },
-  mapsBtnText: { fontSize: 16, color: '#0B1012' },
+  mapsBtnText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: '#0B1012' },
 });

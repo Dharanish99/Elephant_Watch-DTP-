@@ -12,7 +12,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useColorScheme, View, Text, StyleSheet, Pressable, Animated } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { queryClient } from '@/lib/query-client';
@@ -27,13 +27,6 @@ function severityColor(severity: string) {
   return Colors.amber;
 }
 
-function hexToRgba(hex: string, alpha: number) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 }
@@ -41,16 +34,17 @@ function formatTime(iso: string) {
 function GlobalAlertBanner() {
   const { latestAlert } = useAlerts();
   const insets = useSafeAreaInsets();
-  const slideAnim = useRef(new Animated.Value(-200)).current;
+  // Slide from offscreen above top safe area down to top + 8
+  const slideAnim = useRef(new Animated.Value(-250)).current;
   const [activeAlert, setActiveAlert] = useState<typeof latestAlert>(null);
   const lastAlertTimestampRef = useRef<string | null>(null);
 
-  const hideBanner = () => {
+  const hideBanner = React.useCallback(() => {
     Animated.spring(slideAnim, {
-      toValue: -200,
+      toValue: -250,
       useNativeDriver: true,
     }).start();
-  };
+  }, [slideAnim]);
 
   useEffect(() => {
     if (latestAlert && latestAlert.timestamp !== lastAlertTimestampRef.current) {
@@ -72,35 +66,46 @@ function GlobalAlertBanner() {
 
       return () => clearTimeout(timer);
     }
-  }, [latestAlert, slideAnim]);
+  }, [latestAlert, slideAnim, hideBanner]);
 
   if (!activeAlert) return null;
 
   const severity = getSeverity(activeAlert.confidence);
   const color = severityColor(severity);
-  const bgColor = hexToRgba(color, 0.95);
   const percent = Math.round(activeAlert.confidence * 100);
 
   return (
-    <Animated.View style={[styles.bannerContainer, { transform: [{ translateY: slideAnim }], backgroundColor: bgColor, paddingTop: insets.top + 10 }]}>
+    <Animated.View
+      style={[
+        styles.bannerContainer,
+        {
+          transform: [{ translateY: slideAnim }],
+          top: insets.top + 8,
+          borderLeftColor: color,
+        },
+      ]}
+    >
       <View style={styles.bannerContent}>
-        <View style={[styles.iconCircle, { backgroundColor: color }]}>
-          <Text style={{ fontSize: 24 }}>🐘</Text>
+        <View style={[styles.iconCircle, { backgroundColor: `${color}15`, borderColor: `${color}30` }]}>
+          <MaterialCommunityIcons name="elephant" size={22} color={color} />
         </View>
 
         <View style={styles.textContent}>
-          <Text style={styles.titleText}>ELEPHANT DETECTED</Text>
-          <Text style={styles.severityText}>{severity}</Text>
-          <Text style={styles.infoText}>Confidence: {percent}% · Count: {activeAlert.count}</Text>
-          <Text style={styles.timeText}>{formatTime(activeAlert.timestamp)}</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.titleText}>ELEPHANT DETECTED</Text>
+            <View style={[styles.severityBadge, { backgroundColor: `${color}20` }]}>
+              <Text style={[styles.severityText, { color }]}>{severity}</Text>
+            </View>
+          </View>
+          <Text style={styles.infoText}>Count: {activeAlert.count} · {formatTime(activeAlert.timestamp)}</Text>
         </View>
 
-        <View style={[styles.confidenceRing, { borderColor: color }]}>
-          <Text style={[styles.confidenceText]}>{percent}%</Text>
+        <View style={[styles.confidenceRing, { borderColor: `${color}50` }]}>
+          <Text style={[styles.confidenceText, { color }]}>{percent}%</Text>
         </View>
         
         <Pressable onPress={hideBanner} style={styles.closeBtn}>
-          <Ionicons name="close" size={24} color="#FFF" />
+          <Ionicons name="close" size={18} color="#A7B5BA" />
         </Pressable>
       </View>
     </Animated.View>
@@ -110,8 +115,8 @@ function GlobalAlertBanner() {
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const bg = isDark ? '#0B1012' : '#EEF3F5';
-  const text = isDark ? '#EDF2F4' : '#0B1012';
+  const bg = isDark ? '#081014' : '#EEF3F5';
+  const text = isDark ? '#FFFFFF' : '#0B1012';
 
   return (
     <View style={{ flex: 1 }}>
@@ -122,6 +127,7 @@ function RootLayoutNav() {
           options={{
             title: 'Alert Detail',
             headerStyle: { backgroundColor: bg },
+            headerTitleStyle: { fontFamily: 'Inter_600SemiBold', fontSize: 16 },
             headerTintColor: text,
             headerShadowVisible: false,
             headerBackTitle: 'Back',
@@ -167,19 +173,21 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   bannerContainer: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
+    left: 16,
+    right: 16,
     zIndex: 9999,
     paddingHorizontal: 16,
-    paddingBottom: 16,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    paddingVertical: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderLeftWidth: 4,
+    backgroundColor: 'rgba(23, 37, 43, 0.96)',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 16,
+    elevation: 10,
   },
   bannerContent: {
     flexDirection: 'row',
@@ -187,56 +195,60 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   iconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#FFF',
+    borderWidth: 1,
   },
   textContent: {
     flex: 1,
-    gap: 2,
+    gap: 4,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   titleText: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 16,
-    color: '#FFF',
-  },
-  severityText: {
-    fontFamily: 'Inter_600SemiBold',
     fontSize: 14,
     color: '#FFF',
+    letterSpacing: -0.2,
+  },
+  severityBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  severityText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 10,
+    letterSpacing: 0.5,
   },
   infoText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
-    color: 'rgba(255,255,255,0.9)',
-  },
-  timeText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.7)',
+    color: '#A7B5BA',
   },
   confidenceRing: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 3,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.2)',
+    backgroundColor: 'rgba(0,0,0,0.25)',
   },
   confidenceText: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 14,
-    color: '#FFF',
+    fontSize: 12,
   },
   closeBtn: {
     position: 'absolute',
-    top: -4,
-    right: -4,
-    padding: 4,
+    top: -6,
+    right: -6,
+    padding: 6,
   },
 });

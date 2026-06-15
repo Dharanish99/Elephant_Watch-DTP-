@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Colors from '@/constants/colors';
 
 interface DetectionMapProps {
   latitude: number;
@@ -9,13 +10,17 @@ interface DetectionMapProps {
 }
 
 export function DetectionMap({ latitude, longitude }: DetectionMapProps) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const colors = isDark ? Colors.dark : Colors.light;
+
   return (
-    <View style={styles.container}>
-      <Ionicons name="map-outline" size={40} color="#3D5059" />
-      <Text style={styles.coords}>
-        {latitude.toFixed(6)}, {longitude.toFixed(6)}
+    <View style={[styles.container, { backgroundColor: isDark ? 'rgba(8, 16, 20, 0.6)' : '#EEF3F5' }]}>
+      <Ionicons name="map" size={32} color={colors.subtext} />
+      <Text style={[styles.coords, { color: colors.text }]}>
+        {latitude.toFixed(6)}N, {longitude.toFixed(6)}E
       </Text>
-      <Text style={styles.hint}>Open in Maps to view location</Text>
+      <Text style={[styles.hint, { color: colors.subtext }]}>Launch External Navigation Maps to pinpoint location</Text>
     </View>
   );
 }
@@ -23,20 +28,18 @@ export function DetectionMap({ latitude, longitude }: DetectionMapProps) {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    height: 180,
+    height: 200,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0B1012',
-    gap: 10,
+    gap: 8,
   },
   coords: {
-    fontSize: 14,
-    color: '#6B8088',
-    fontFamily: 'Inter_500Medium',
+    fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
   },
   hint: {
-    fontSize: 12,
-    color: '#3D5059',
+    fontSize: 11,
     fontFamily: 'Inter_400Regular',
+    opacity: 0.8,
   },
 });

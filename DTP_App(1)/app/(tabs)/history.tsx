@@ -16,8 +16,14 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import Colors from '@/constants/colors';
+import Colors, { tokens } from '@/constants/colors';
 import { useAlerts, Alert, getSeverity } from '@/context/AlertsContext';
+import {
+  ScreenContainer,
+  GlassCard,
+  AlertBadge,
+  ConfidenceBar,
+} from '@/components/VisualComponents';
 
 type FilterType = 'All' | 'Critical' | 'Warning' | 'Caution' | 'Today' | 'This Week';
 const FILTERS: FilterType[] = ['All', 'Critical', 'Warning', 'Caution', 'Today', 'This Week'];
@@ -47,8 +53,8 @@ function formatDate(isoString: string): string {
 
 function severityColor(severity: string) {
   if (severity === 'CRITICAL') return Colors.alertRed;
-  if (severity === 'WARNING') return Colors.severityWarning;
-  return Colors.amber;
+  if (severity === 'WARNING') return Colors.accent;
+  return Colors.primary;
 }
 
 function AlertCard({ alert, colors, index, now, onPress }: { alert: Alert; colors: typeof Colors.dark; index: number; now: number; onPress: () => void }) {
@@ -62,29 +68,25 @@ function AlertCard({ alert, colors, index, now, onPress }: { alert: Alert; color
     Animated.timing(opacityAnim, {
       toValue: 1,
       duration: 300,
-      delay: index * 50,
+      delay: index * 40,
       useNativeDriver: true,
     }).start();
   }, [opacityAnim, index]);
 
   return (
     <Animated.View style={{ opacity: opacityAnim }}>
-      <Pressable
+      <GlassCard
         onPress={onPress}
-        activeOpacity={0.75}
-        style={({ pressed }) => [
+        style={[
           styles.card,
           {
-            backgroundColor: colors.card,
             borderColor: colors.cardBorder,
             borderLeftColor: color,
-            borderLeftWidth: 4,
-            opacity: pressed ? 0.88 : 1,
-            transform: [{ scale: pressed ? 0.985 : 1 }],
+            borderLeftWidth: 3,
           },
         ]}
       >
-        <View style={styles.cardImageContainer}>
+        <View style={styles.cardImageWrapper}>
           {alert.image_url ? (
             <Image
               source={{ uri: alert.image_url }}
@@ -93,43 +95,36 @@ function AlertCard({ alert, colors, index, now, onPress }: { alert: Alert; color
               transition={200}
             />
           ) : (
-            <View style={[styles.cardImagePlaceholder, { backgroundColor: colors.cardBorder }]}>
-              <Text style={{ fontSize: 24 }}>🐘</Text>
+            <View style={[styles.cardImagePlaceholder, { backgroundColor: 'rgba(255,255,255,0.03)' }]}>
+              <MaterialCommunityIcons name="elephant" size={20} color={colors.subtext} />
             </View>
           )}
         </View>
 
         <View style={styles.cardContent}>
           <View style={styles.cardTop}>
-            <View style={styles.cardLeft}>
-              <View style={styles.titleRow}>
-                <Text style={[styles.cardTitle, { color: colors.text, fontFamily: 'Inter_600SemiBold' }]}>
-                  Elephant Detected
-                </Text>
-              </View>
-              <Text style={[styles.cardTime, { color: colors.subtext, fontFamily: 'Inter_400Regular' }]}>
+            <View style={styles.cardInfoCol}>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>
+                Elephant Sightings
+              </Text>
+              <Text style={[styles.cardTime, { color: colors.subtext }]}>
                 {formatTime(alert.timestamp, now)} · {formatDate(alert.timestamp)}
               </Text>
             </View>
-            <View style={styles.cardRight}>
-              <View style={[styles.severityPill, { backgroundColor: `${color}22` }]}>
-                <Text style={[styles.severityLabel, { color, fontFamily: 'Inter_700Bold' }]}>
-                  {severity}
-                </Text>
-              </View>
-            </View>
+            <AlertBadge severity={severity} />
           </View>
-          <View style={styles.locationRow}>
-            <Ionicons name="location-outline" size={12} color={colors.subtext} />
-            <Text style={[styles.locationText, { color: colors.subtext, fontFamily: 'Inter_400Regular' }]}>
-              {alert.latitude.toFixed(4)}, {alert.longitude.toFixed(4)}
-            </Text>
-            <Text style={[styles.confText, { color: colors.subtext, fontFamily: 'Inter_500Medium' }]}>
-              {Math.round(conf * 100)}%
-            </Text>
+
+          <View style={styles.cardBottom}>
+            <View style={styles.locationContainer}>
+              <Ionicons name="location-outline" size={12} color={colors.subtext} />
+              <Text style={[styles.locationText, { color: colors.subtext }]}>
+                {alert.latitude.toFixed(4)}N, {alert.longitude.toFixed(4)}E
+              </Text>
+            </View>
+            <ConfidenceBar confidence={conf} style={styles.barStyle} />
           </View>
         </View>
-      </Pressable>
+      </GlassCard>
     </Animated.View>
   );
 }
@@ -194,11 +189,11 @@ export default function HistoryScreen() {
 
   const ListHeader = (
     <View style={[styles.listHeader, { paddingTop: topPad + 16 }]}>
-      <Text style={[styles.title, { color: colors.text, fontFamily: 'Inter_700Bold' }]}>
-        Alert History
+      <Text style={[styles.title, { color: colors.text }]}>
+        Alert Vault
       </Text>
-      <Text style={[styles.subtitle, { color: colors.subtext, fontFamily: 'Inter_400Regular' }]}>
-        {filteredAlerts.length} detection{filteredAlerts.length !== 1 ? 's' : ''} found
+      <Text style={[styles.subtitle, { color: colors.subtext }]}>
+        {filteredAlerts.length} telemetry entry logs recorded
       </Text>
       
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filterContent}>
@@ -214,12 +209,12 @@ export default function HistoryScreen() {
               style={[
                 styles.filterPill,
                 {
-                  backgroundColor: isActive ? Colors.accent : colors.card,
-                  borderColor: isActive ? Colors.accent : colors.cardBorder,
+                  backgroundColor: isActive ? Colors.primary : isDark ? 'rgba(23,37,43,0.5)' : '#FFFFFF',
+                  borderColor: isActive ? Colors.primary : colors.cardBorder,
                 }
               ]}
             >
-              <Text style={[styles.filterText, { color: isActive ? '#FFF' : colors.text, fontFamily: isActive ? 'Inter_600SemiBold' : 'Inter_500Medium' }]}>
+              <Text style={[styles.filterText, { color: isActive ? '#0B1012' : colors.text, fontFamily: isActive ? 'Inter_700Bold' : 'Inter_500Medium' }]}>
                 {filter}
               </Text>
             </Pressable>
@@ -229,13 +224,13 @@ export default function HistoryScreen() {
     </View>
   );
 
-  // Animated pulsing elephant
+  // Animated pulsing elephant for loading
   const pulseAnim = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (isLoading) {
       const loop = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.1, duration: 600, useNativeDriver: true }),
+          Animated.timing(pulseAnim, { toValue: 1.15, duration: 600, useNativeDriver: true }),
           Animated.timing(pulseAnim, { toValue: 1, duration: 600, useNativeDriver: true })
         ])
       );
@@ -249,95 +244,104 @@ export default function HistoryScreen() {
   const ListEmpty = (
     <View style={styles.emptyState}>
       {isLoading ? (
-        <Animated.Text style={{ fontSize: 48, transform: [{ scale: pulseAnim }] }}>🐘</Animated.Text>
+        <Animated.Text style={{ fontSize: 44, transform: [{ scale: pulseAnim }] }}>🐘</Animated.Text>
       ) : (
-        <Text style={{ fontSize: 56, opacity: 0.5 }}>🐘</Text>
+        <View style={[styles.emptyIconContainer, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' }]}>
+          <MaterialCommunityIcons name="folder-outline" size={40} color={colors.subtext} />
+        </View>
       )}
-      <Text style={[styles.emptyTitle, { color: colors.text, fontFamily: 'Inter_600SemiBold' }]}>
-        No {activeFilter.toLowerCase()} detections
+      <Text style={[styles.emptyTitle, { color: colors.text }]}>
+        No Records Located
       </Text>
-      <Text style={[styles.emptySubtitle, { color: colors.subtext, fontFamily: 'Inter_400Regular' }]}>
-        Elephants will appear here when detected
+      <Text style={[styles.emptySubtitle, { color: colors.subtext }]}>
+        No threat logs fit the filter requirements.
       </Text>
     </View>
   );
 
   return (
-    <FlatList
-      data={filteredAlerts}
-      renderItem={renderItem}
-      keyExtractor={(item) => item.id}
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={[
-        styles.contentContainer,
-        { paddingBottom: Platform.OS === 'web' ? 120 : insets.bottom + 100 },
-      ]}
-      ListHeaderComponent={ListHeader}
-      ListEmptyComponent={ListEmpty}
-      showsVerticalScrollIndicator={false}
-      scrollEnabled={alerts.length > 0}
-      refreshControl={
-        <RefreshControl
-          refreshing={isLoading}
-          onRefresh={refreshAlerts}
-          tintColor={colors.tint}
-          title={lastSyncText}
-          titleColor={colors.subtext}
-        />
-      }
-    />
+    <ScreenContainer>
+      <FlatList
+        data={filteredAlerts}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={[
+          styles.contentContainer,
+          { paddingBottom: Platform.OS === 'web' ? 120 : insets.bottom + 110 },
+        ]}
+        ListHeaderComponent={ListHeader}
+        ListEmptyComponent={ListEmpty}
+        showsVerticalScrollIndicator={false}
+        scrollEnabled={alerts.length > 0}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={refreshAlerts}
+            tintColor={colors.tint}
+            title={lastSyncText}
+            titleColor={colors.subtext}
+          />
+        }
+      />
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  contentContainer: { paddingHorizontal: 20 },
-  listHeader: { marginBottom: 20 },
-  title: { fontSize: 28, letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, marginTop: 4 },
-  filterScroll: { marginTop: 16, marginHorizontal: -20 },
-  filterContent: { paddingHorizontal: 20, gap: 10, paddingBottom: 4 },
-  filterPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
-  filterText: { fontSize: 14 },
+  contentContainer: { paddingHorizontal: tokens.spacing.lg },
+  listHeader: { marginBottom: tokens.spacing.md },
+  title: { fontSize: 22, fontFamily: 'Inter_700Bold', letterSpacing: -0.8 },
+  subtitle: { fontSize: 12, fontFamily: 'Inter_400Regular', marginTop: 4 },
+  filterScroll: { marginTop: 16, marginHorizontal: -tokens.spacing.lg },
+  filterContent: { paddingHorizontal: tokens.spacing.lg, gap: tokens.spacing.sm, paddingBottom: 4 },
+  filterPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: tokens.borderRadius.round, borderWidth: 1 },
+  filterText: { fontSize: 13 },
   card: {
-    borderRadius: 14,
-    borderWidth: 1,
-    marginBottom: 12,
+    padding: tokens.spacing.md,
+    marginBottom: tokens.spacing.md,
     flexDirection: 'row',
-    overflow: 'hidden',
     alignItems: 'center',
-    paddingRight: 12,
+    gap: tokens.spacing.md,
   },
-  cardImageContainer: { padding: 12, paddingRight: 0 },
-  cardImage: { width: 60, height: 60, borderRadius: 10 },
-  cardImagePlaceholder: { width: 60, height: 60, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  cardContent: { flex: 1, padding: 12, justifyContent: 'space-between' },
+  cardImageWrapper: {
+    borderRadius: tokens.borderRadius.md,
+    overflow: 'hidden',
+  },
+  cardImage: { width: 72, height: 72, borderRadius: tokens.borderRadius.sm },
+  cardImagePlaceholder: { width: 72, height: 72, borderRadius: tokens.borderRadius.sm, alignItems: 'center', justifyContent: 'center' },
+  cardContent: { flex: 1, gap: tokens.spacing.sm },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  cardLeft: { flex: 1, gap: 2 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cardTitle: { fontSize: 15 },
-  cardTime: { fontSize: 12, marginTop: 2 },
-  cardRight: { alignItems: 'flex-end', gap: 4 },
-  severityPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+  cardInfoCol: { flex: 1, gap: 2 },
+  cardTitle: { fontSize: 14, fontFamily: 'Inter_600SemiBold' },
+  cardTime: { fontSize: 11, fontFamily: 'Inter_400Regular' },
+  cardBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacing.md,
   },
-  severityLabel: { fontSize: 10, letterSpacing: 0.5 },
-  locationRow: {
+  locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 8,
   },
-  locationText: { fontSize: 12, flex: 1 },
-  confText: { fontSize: 13 },
+  locationText: { fontSize: 11, fontFamily: 'Inter_500Medium' },
+  barStyle: {
+    width: 90,
+  },
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 80,
+    paddingVertical: 80,
     gap: 14,
   },
-  emptyTitle: { fontSize: 20 },
-  emptySubtitle: { fontSize: 14, textAlign: 'center', paddingHorizontal: 40 },
+  emptyIconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyTitle: { fontSize: 16, fontFamily: 'Inter_600SemiBold' },
+  emptySubtitle: { fontSize: 12, fontFamily: 'Inter_400Regular', textAlign: 'center', paddingHorizontal: 40, opacity: 0.7 },
 });

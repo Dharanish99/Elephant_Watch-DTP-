@@ -18,7 +18,7 @@ function NativeTabLayout() {
         <Icon sf={{ default: 'video', selected: 'video.fill' }} />
         <Label>Camera</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="map">
+      <NativeTabs.Trigger name="gis">
         <Icon sf={{ default: 'map', selected: 'map.fill' }} />
         <Label>Map</Label>
       </NativeTabs.Trigger>
@@ -37,7 +37,6 @@ function NativeTabLayout() {
 function ClassicTabLayout() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const isWeb = Platform.OS === 'web';
   const isIOS = Platform.OS === 'ios';
   const colors = isDark ? Colors.dark : Colors.light;
 
@@ -52,12 +51,11 @@ function ClassicTabLayout() {
           backgroundColor: isIOS
             ? 'transparent'
             : isDark
-              ? '#0B1012'
+              ? '#081014'
               : '#FFFFFF',
-          borderTopWidth: isWeb ? 1 : 0,
-          borderTopColor: isDark ? '#1F2B2F' : '#D5E0E4',
+          borderTopWidth: 1,
+          borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#D5E0E4',
           elevation: 0,
-          ...(isWeb ? { height: 84 } : {}),
         },
         tabBarBackground: () =>
           isIOS ? (
@@ -66,14 +64,14 @@ function ClassicTabLayout() {
               tint={isDark ? 'dark' : 'light'}
               style={StyleSheet.absoluteFill}
             />
-          ) : isWeb ? (
+          ) : (
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: isDark ? '#0B1012' : '#FFFFFF' },
+                { backgroundColor: isDark ? '#081014' : '#FFFFFF' },
               ]}
             />
-          ) : null,
+          ),
       }}
     >
       <Tabs.Screen
@@ -95,7 +93,7 @@ function ClassicTabLayout() {
         }}
       />
       <Tabs.Screen
-        name="map"
+        name="gis"
         options={{
           title: 'Map',
           tabBarIcon: ({ color, size }) => (
@@ -126,7 +124,7 @@ function ClassicTabLayout() {
 }
 
 export default function TabLayout() {
-  if (isLiquidGlassAvailable()) {
+  if (Platform.OS !== 'web' && isLiquidGlassAvailable()) {
     return <NativeTabLayout />;
   }
   return <ClassicTabLayout />;

@@ -15,7 +15,7 @@ import MapView, {
 } from 'react-native-maps';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Colors from '@/constants/colors';
+import Colors, { tokens } from '@/constants/colors';
 import type { Node } from '@/context/AlertsContext';
 
 type NodeStatus = 'alert' | 'monitoring' | 'safe' | 'inactive';
@@ -56,9 +56,9 @@ const STATUS_CONFIG: Record<
   { label: string; color: string; markerColor: string }
 > = {
   alert: { label: 'Alert', color: Colors.alertRed, markerColor: Colors.alertRed },
-  monitoring: { label: 'Monitoring', color: Colors.amber, markerColor: Colors.amber },
-  safe: { label: 'Safe', color: Colors.accent, markerColor: '#0080FF' },
-  inactive: { label: 'Inactive', color: '#6B8088', markerColor: '#6B8088' },
+  monitoring: { label: 'Monitoring', color: Colors.accent, markerColor: Colors.accent },
+  safe: { label: 'Safe', color: Colors.primary, markerColor: Colors.primary },
+  inactive: { label: 'Inactive', color: '#A7B5BA', markerColor: '#A7B5BA' },
 };
 
 const ZONE_CONFIG: Record<
@@ -66,18 +66,18 @@ const ZONE_CONFIG: Record<
   { fill: string; stroke: string; label: string }
 > = {
   alert: {
-    fill: 'rgba(224,59,59,0.25)',
+    fill: 'rgba(255, 90, 90, 0.15)',
     stroke: Colors.alertRed,
     label: 'High Risk Zone',
   },
   monitoring: {
-    fill: 'rgba(245,166,35,0.18)',
-    stroke: Colors.amber,
+    fill: 'rgba(247, 181, 56, 0.12)',
+    stroke: Colors.accent,
     label: 'Monitoring Zone',
   },
   safe: {
-    fill: 'rgba(45,190,108,0.18)',
-    stroke: Colors.accent,
+    fill: 'rgba(36, 195, 106, 0.12)',
+    stroke: Colors.primary,
     label: 'Safe Zone',
   },
 };
@@ -156,8 +156,8 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
           style={({ pressed }) => [
             styles.toggleBtn,
             {
-              backgroundColor: showZones ? Colors.accent : 'rgba(11,16,18,0.8)',
-              borderColor: Colors.accent,
+              backgroundColor: showZones ? Colors.primary : 'rgba(18, 29, 34, 0.9)',
+              borderColor: showZones ? Colors.primary : 'rgba(255,255,255,0.08)',
               opacity: pressed ? 0.85 : 1,
             },
           ]}
@@ -165,14 +165,14 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
           <Ionicons
             name="radio-button-on"
             size={14}
-            color={showZones ? '#0B1012' : Colors.accent}
+            color={showZones ? '#0B1012' : Colors.primary}
           />
           <Text
             style={[
               styles.toggleBtnText,
               {
-                color: showZones ? '#0B1012' : Colors.accent,
-                fontFamily: 'Inter_600SemiBold',
+                color: showZones ? '#0B1012' : '#FFFFFF',
+                fontFamily: 'Inter_700Bold',
               },
             ]}
           >
@@ -185,19 +185,27 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
             onPress={() => setShowLegend((v) => !v)}
             style={({ pressed }) => [
               styles.iconBtn,
-              { backgroundColor: 'rgba(11,16,18,0.8)', opacity: pressed ? 0.8 : 1 },
+              {
+                backgroundColor: showLegend ? Colors.primary : 'rgba(18, 29, 34, 0.9)',
+                borderColor: showLegend ? Colors.primary : 'rgba(255,255,255,0.08)',
+                opacity: pressed ? 0.8 : 1,
+              },
             ]}
           >
-            <Ionicons name="information-circle" size={20} color="#EDF2F4" />
+            <Ionicons name="information-circle" size={18} color={showLegend ? '#0B1012' : '#FFFFFF'} />
           </Pressable>
           <Pressable
             onPress={onRefresh}
             style={({ pressed }) => [
               styles.iconBtn,
-              { backgroundColor: 'rgba(11,16,18,0.8)', opacity: pressed ? 0.8 : 1 },
+              {
+                backgroundColor: 'rgba(18, 29, 34, 0.9)',
+                borderColor: 'rgba(255,255,255,0.08)',
+                opacity: pressed ? 0.8 : 1,
+              },
             ]}
           >
-            <Ionicons name="refresh" size={18} color="#EDF2F4" />
+            <Ionicons name="refresh" size={16} color="#FFFFFF" />
           </Pressable>
         </View>
       </View>
@@ -208,10 +216,10 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
           style={[
             styles.legend,
             {
-              bottom: insets.bottom + 120,
+              bottom: insets.bottom + 140,
               backgroundColor: isDark
-                ? 'rgba(22,30,33,0.95)'
-                : 'rgba(255,255,255,0.95)',
+                ? 'rgba(18, 29, 34, 0.96)'
+                : 'rgba(255, 255, 255, 0.96)',
               borderColor: colors.cardBorder,
             },
           ]}
@@ -222,28 +230,17 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
               { color: colors.text, fontFamily: 'Inter_700Bold' },
             ]}
           >
-            Legend
+            SECTOR LEGEND
           </Text>
           <View style={styles.legendRow}>
             <View style={[styles.legendDot, { backgroundColor: Colors.alertRed }]} />
             <Text
               style={[
                 styles.legendLabel,
-                { color: colors.text, fontFamily: 'Inter_400Regular' },
+                { color: colors.text, fontFamily: 'Inter_500Medium' },
               ]}
             >
               Alert Zone ({"<"}30 min)
-            </Text>
-          </View>
-          <View style={styles.legendRow}>
-            <View style={[styles.legendDot, { backgroundColor: Colors.amber }]} />
-            <Text
-              style={[
-                styles.legendLabel,
-                { color: colors.text, fontFamily: 'Inter_400Regular' },
-              ]}
-            >
-              Monitoring (30 min – 6h)
             </Text>
           </View>
           <View style={styles.legendRow}>
@@ -251,32 +248,43 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
             <Text
               style={[
                 styles.legendLabel,
-                { color: colors.text, fontFamily: 'Inter_400Regular' },
+                { color: colors.text, fontFamily: 'Inter_500Medium' },
+              ]}
+            >
+              Monitoring (30 min – 6h)
+            </Text>
+          </View>
+          <View style={styles.legendRow}>
+            <View style={[styles.legendDot, { backgroundColor: Colors.primary }]} />
+            <Text
+              style={[
+                styles.legendLabel,
+                { color: colors.text, fontFamily: 'Inter_500Medium' },
               ]}
             >
               Safe Zone ({">"}6 hours)
             </Text>
           </View>
           <View style={styles.legendRow}>
-            <View style={[styles.legendDot, { backgroundColor: '#0080FF' }]} />
+            <View style={[styles.legendDot, { backgroundColor: Colors.primary }]} />
             <Text
               style={[
                 styles.legendLabel,
-                { color: colors.text, fontFamily: 'Inter_400Regular' },
+                { color: colors.text, fontFamily: 'Inter_500Medium' },
               ]}
             >
-              Active Node
+              Active Sensor
             </Text>
           </View>
           <View style={styles.legendRow}>
-            <View style={[styles.legendDot, { backgroundColor: '#6B8088' }]} />
+            <View style={[styles.legendDot, { backgroundColor: '#A7B5BA' }]} />
             <Text
               style={[
                 styles.legendLabel,
-                { color: colors.text, fontFamily: 'Inter_400Regular' },
+                { color: colors.text, fontFamily: 'Inter_500Medium' },
               ]}
             >
-              Inactive Node
+              Inactive Sensor
             </Text>
           </View>
         </View>
@@ -289,36 +297,40 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
           {
             bottom: insets.bottom + 80,
             backgroundColor: isDark
-              ? 'rgba(22,30,33,0.92)'
-              : 'rgba(255,255,255,0.92)',
+              ? 'rgba(18, 29, 34, 0.95)'
+              : 'rgba(255, 255, 255, 0.95)',
+            borderColor: colors.cardBorder,
           },
         ]}
       >
         {(
           [
             ['alert', Colors.alertRed, nodes.filter((n) => getNodeStatus(n) === 'alert').length],
-            ['monitoring', Colors.amber, nodes.filter((n) => getNodeStatus(n) === 'monitoring').length],
-            ['safe', Colors.accent, nodes.filter((n) => getNodeStatus(n) === 'safe').length],
-            ['inactive', '#6B8088', nodes.filter((n) => getNodeStatus(n) === 'inactive').length],
+            ['monitoring', Colors.accent, nodes.filter((n) => getNodeStatus(n) === 'monitoring').length],
+            ['safe', Colors.primary, nodes.filter((n) => getNodeStatus(n) === 'safe').length],
+            ['inactive', '#A7B5BA', nodes.filter((n) => getNodeStatus(n) === 'inactive').length],
           ] as [string, string, number][]
-        ).map(([label, color, count]) => (
-          <View key={label} style={styles.statItem}>
-            <Text
-              style={[
-                styles.statCount,
-                { color, fontFamily: 'Inter_700Bold' },
-              ]}
-            >
-              {count}
-            </Text>
-            <Text
-              style={[
-                styles.statLabel,
-                { color: colors.subtext, fontFamily: 'Inter_400Regular' },
-              ]}
-            >
-              {label}
-            </Text>
+        ).map(([label, color, count], idx) => (
+          <View key={label} style={styles.statContainer}>
+            {idx > 0 && <View style={[styles.statSeparator, { backgroundColor: colors.cardBorder }]} />}
+            <View style={styles.statItem}>
+              <Text
+                style={[
+                  styles.statCount,
+                  { color, fontFamily: 'Inter_700Bold' },
+                ]}
+              >
+                {count}
+              </Text>
+              <Text
+                style={[
+                  styles.statLabel,
+                  { color: colors.subtext, fontFamily: 'Inter_600SemiBold' },
+                ]}
+              >
+                {label.toUpperCase()}
+              </Text>
+            </View>
           </View>
         ))}
       </View>
@@ -335,7 +347,8 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
             style={[
               styles.bottomSheet,
               {
-                backgroundColor: isDark ? '#161E21' : '#FFFFFF',
+                backgroundColor: isDark ? '#121D22' : '#FFFFFF',
+                borderTopColor: colors.cardBorder,
                 paddingBottom: insets.bottom + 20,
               },
             ]}
@@ -357,7 +370,7 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                     <Text
                       style={[
                         styles.nodeId,
-                        { color: isDark ? '#EDF2F4' : '#0B1012', fontFamily: 'Inter_700Bold' },
+                        { color: colors.text, fontFamily: 'Inter_700Bold' },
                       ]}
                     >
                       {selectedNode.node_id}
@@ -365,18 +378,19 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                     <Text
                       style={[
                         styles.nodeCoords,
-                        { color: isDark ? '#6B8088' : '#4A6068', fontFamily: 'Inter_400Regular' },
+                        { color: colors.subtext, fontFamily: 'Inter_500Medium' },
                       ]}
                     >
-                      {selectedNode.latitude.toFixed(5)},{' '}
-                      {selectedNode.longitude.toFixed(5)}
+                      {selectedNode.latitude.toFixed(5)}N,{' '}
+                      {selectedNode.longitude.toFixed(5)}E
                     </Text>
                   </View>
                   <View
                     style={[
                       styles.statusBadge,
                       {
-                        backgroundColor: `${STATUS_CONFIG[selectedStatus].color}22`,
+                        backgroundColor: `${STATUS_CONFIG[selectedStatus].color}12`,
+                        borderColor: `${STATUS_CONFIG[selectedStatus].color}30`,
                       },
                     ]}
                   >
@@ -395,7 +409,7 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                         },
                       ]}
                     >
-                      {STATUS_CONFIG[selectedStatus].label}
+                      {STATUS_CONFIG[selectedStatus].label.toUpperCase()}
                     </Text>
                   </View>
                 </View>
@@ -404,21 +418,21 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                 {[
                   {
                     icon: 'time',
-                    iconColor: Colors.amber,
+                    iconColor: Colors.accent,
                     label: 'Last Detection',
                     value: formatFull(selectedNode.last_detection_timestamp),
                   },
                   {
                     icon: 'timer-outline',
-                    iconColor: Colors.accent,
+                    iconColor: Colors.primary,
                     label: 'Time Since',
                     value: timeSince(selectedNode.last_detection_timestamp),
                   },
                   {
                     icon: 'radio',
-                    iconColor: selectedNode.is_active ? Colors.accent : '#6B8088',
-                    label: 'Node Status',
-                    value: selectedNode.is_active ? 'Active' : 'Inactive',
+                    iconColor: selectedNode.is_active ? Colors.primary : '#A7B5BA',
+                    label: 'Node Hardware Status',
+                    value: selectedNode.is_active ? 'Online / Operational' : 'Offline / Inactive',
                   },
                 ].map((row) => (
                   <View
@@ -426,14 +440,14 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                     style={[
                       styles.detailRow,
                       {
-                        borderBottomColor: isDark ? '#1F2B2F' : '#D5E0E4',
+                        borderBottomColor: colors.cardBorder,
                       },
                     ]}
                   >
                     <View
                       style={[
                         styles.detailIcon,
-                        { backgroundColor: `${row.iconColor}18` },
+                        { backgroundColor: `${row.iconColor}15` },
                       ]}
                     >
                       <Ionicons
@@ -447,19 +461,19 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                         style={[
                           styles.detailLabel,
                           {
-                            color: isDark ? '#6B8088' : '#4A6068',
-                            fontFamily: 'Inter_400Regular',
+                            color: colors.subtext,
+                            fontFamily: 'Inter_500Medium',
                           },
                         ]}
                       >
-                        {row.label}
+                        {row.label.toUpperCase()}
                       </Text>
                       <Text
                         style={[
                           styles.detailValue,
                           {
-                            color: isDark ? '#EDF2F4' : '#0B1012',
-                            fontFamily: 'Inter_500Medium',
+                            color: colors.text,
+                            fontFamily: 'Inter_600SemiBold',
                           },
                         ]}
                       >
@@ -475,8 +489,8 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                     style={[
                       styles.zoneLabel,
                       {
-                        backgroundColor: `${ZONE_CONFIG[selectedStatus].stroke}18`,
-                        borderColor: ZONE_CONFIG[selectedStatus].stroke,
+                        backgroundColor: `${ZONE_CONFIG[selectedStatus].stroke}10`,
+                        borderColor: `${ZONE_CONFIG[selectedStatus].stroke}30`,
                       },
                     ]}
                   >
@@ -494,7 +508,7 @@ export function CommunityMapView({ nodes, onRefresh }: Props) {
                         },
                       ]}
                     >
-                      {ZONE_CONFIG[selectedStatus].label} — 500m radius
+                      {ZONE_CONFIG[selectedStatus].label.toUpperCase()} — 500m radius
                     </Text>
                   </View>
                 )}
@@ -525,58 +539,80 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 20,
-    borderWidth: 1.5,
+    borderRadius: tokens.borderRadius.round,
+    borderWidth: 1,
   },
-  toggleBtnText: { fontSize: 13 },
+  toggleBtnText: { fontSize: 12 },
   topRight: { flexDirection: 'row', gap: 8 },
   iconBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   legend: {
     position: 'absolute',
     left: 16,
-    borderRadius: 14,
+    borderRadius: tokens.borderRadius.lg,
     borderWidth: 1,
     padding: 14,
     gap: 8,
     minWidth: 220,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 6,
   },
-  legendTitle: { fontSize: 13, marginBottom: 2 },
+  legendTitle: { fontSize: 11, marginBottom: 2, letterSpacing: 0.8 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  legendDot: { width: 12, height: 12, borderRadius: 6 },
-  legendLabel: { fontSize: 13 },
+  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  legendLabel: { fontSize: 12 },
   statsBar: {
     position: 'absolute',
     left: 16,
     right: 16,
-    borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    borderRadius: tokens.borderRadius.lg,
+    borderWidth: 1,
+    paddingVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 6,
   },
-  statItem: { alignItems: 'center', gap: 2 },
-  statCount: { fontSize: 20 },
-  statLabel: { fontSize: 11, textTransform: 'capitalize' },
+  statContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statSeparator: {
+    width: 1,
+    height: 20,
+    opacity: 0.5,
+  },
+  statItem: { flex: 1, alignItems: 'center', gap: 1 },
+  statCount: { fontSize: 18 },
+  statLabel: { fontSize: 9, letterSpacing: 0.5 },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
   bottomSheet: {
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: tokens.borderRadius.xl,
+    borderTopRightRadius: tokens.borderRadius.xl,
+    borderTopWidth: 1,
     paddingHorizontal: 20,
     paddingTop: 12,
     maxHeight: '70%',
   },
   handle: {
-    width: 40,
+    width: 36,
     height: 4,
     borderRadius: 2,
     alignSelf: 'center',
@@ -588,7 +624,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 20,
   },
-  nodeId: { fontSize: 22 },
+  nodeId: { fontSize: 20 },
   nodeCoords: { fontSize: 12, marginTop: 4 },
   statusBadge: {
     flexDirection: 'row',
@@ -596,36 +632,37 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: tokens.borderRadius.round,
+    borderWidth: 1,
   },
-  statusDot: { width: 8, height: 8, borderRadius: 4 },
-  statusLabel: { fontSize: 13 },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
+  statusLabel: { fontSize: 11, letterSpacing: 0.5 },
   detailRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
   },
   detailIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: tokens.borderRadius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  detailContent: { flex: 1, gap: 3 },
-  detailLabel: { fontSize: 12 },
-  detailValue: { fontSize: 15 },
+  detailContent: { flex: 1, gap: 2 },
+  detailLabel: { fontSize: 9, letterSpacing: 0.5 },
+  detailValue: { fontSize: 14 },
   zoneLabel: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginTop: 16,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: tokens.borderRadius.sm,
     borderWidth: 1,
   },
-  zoneLabelText: { fontSize: 13 },
+  zoneLabelText: { fontSize: 11, letterSpacing: 0.3 },
 });
