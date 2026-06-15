@@ -1,0 +1,58 @@
+# ── Node / Expo (DTP_App) ─────────────────────────────────────────────────────
+node_modules/
+.expo/
+dist/
+web-build/
+server_dist/
+expo-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# ── Python / Pi backend ───────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+venv/
+.venv/
+env/
+*.pt          # YOLO model weights (large binary)
+runs/         # YOLO training runs output
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Environment / Secrets ─────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── OS / IDE ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ── Certificates / Keys ───────────────────────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.p8
+*.jks
+*.mobileprovision
+
+# ── Replit internal / local agent state ──────────────────────────────────────
+.local/
+.sixth/
+attached_assets/
+
+# ── Misc build artifacts ─────────────────────────────────────────────────────
+*.orig.*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.metro-health-check*
+ios/
+android/
