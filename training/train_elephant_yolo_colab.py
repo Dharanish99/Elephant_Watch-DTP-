@@ -29,10 +29,10 @@ import shutil
 import random
 from pathlib import Path
 import yaml
-from ultralytics import YOLO
+from ultralytics import YOLO  # pyright: ignore[reportMissingImports]
 
 try:
-    from google.colab import files
+    from google.colab import files  # pyright: ignore[reportMissingImports]
 except ImportError:
     files = None
 
@@ -47,7 +47,7 @@ if not ROBOFLOW_API_KEY or ROBOFLOW_API_KEY == "PASTE_YOUR_ROBOFLOW_API_KEY_HERE
         "Set ROBOFLOW_API_KEY environment variable or replace the placeholder before downloading the dataset."
     )
 
-from roboflow import Roboflow
+from roboflow import Roboflow  # pyright: ignore[reportMissingImports]
 
 rf = Roboflow(api_key=ROBOFLOW_API_KEY)
 

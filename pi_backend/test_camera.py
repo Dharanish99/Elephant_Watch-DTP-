@@ -19,7 +19,7 @@ import numpy as np
 
 def test_picamera2(width: int, height: int, display: bool):
     try:
-        from picamera2 import Picamera2
+        from picamera2 import Picamera2  # pyright: ignore[reportMissingImports]
     except ImportError as exc:
         raise RuntimeError(
             "Picamera2 is not installed. Run on Raspberry Pi OS with python3-picamera2 "

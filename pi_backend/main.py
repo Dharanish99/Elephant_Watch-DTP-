@@ -144,7 +144,7 @@ class RuntimeConfig:
 class PiCamera2Capture:
     def __init__(self, width: int, height: int):
         try:
-            from picamera2 import Picamera2
+            from picamera2 import Picamera2  # pyright: ignore[reportMissingImports]
         except ImportError as exc:
             raise RuntimeError(
                 "Picamera2 is not available. On Raspberry Pi OS run: "
@@ -341,7 +341,7 @@ def load_model(model_path: str = MODEL_PATH, detector_backend: str = DETECTOR_BA
         )
 
     try:
-        from ultralytics import YOLO
+        from ultralytics import YOLO  # pyright: ignore[reportMissingImports]
     except ImportError as exc:
         raise RuntimeError(
             "ultralytics is not installed. Install pi_backend/requirements.txt or run with --demo."

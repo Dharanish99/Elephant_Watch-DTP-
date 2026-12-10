@@ -26,7 +26,7 @@ def main():
     if not image_path.exists():
         raise FileNotFoundError(f"Input image not found: {image_path}")
 
-    from ultralytics import YOLO
+    from ultralytics import YOLO  # pyright: ignore[reportMissingImports]
 
     model = YOLO(str(model_path))
     print("Model classes:", model.names)
