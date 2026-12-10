@@ -36,6 +36,7 @@ Human-elephant conflict near forest corridors and agricultural borders requires 
 ├── .github/workflows/ci.yml        # GitHub Actions validation pipeline
 ├── .env.example                    # Environment variable reference across components
 ├── docs/
+│   ├── hardware/                   # Physical Raspberry Pi + camera module prototype photo
 │   ├── screenshots/                # Verified UI captures (Expo web + synthetic demo stream)
 │   └── samples/                    # Sample annotated JPEG frame and API/WebSocket JSON payloads
 ├── mobile/                         # Expo React Native app + Express API server
@@ -199,6 +200,14 @@ python pi_backend/test_camera.py --backend synthetic
 ---
 
 ## Visual Evidence & Sample Outputs
+
+### Hardware Prototype
+
+Benchtop edge-node prototype showing the Raspberry Pi board connected via CSI ribbon cable to the camera module inside a compact enclosure with USB power input:
+
+![Raspberry Pi edge node and CSI camera module prototype](docs/hardware/raspberry-pi-prototype.jpg)
+
+### Mobile & Web Interface
 
 The screenshots below were captured locally from the exported Expo web build (`412x915` dark viewport) connected to the Express API (`localhost:5000`) and `pi_backend/main.py --demo` (`ws://127.0.0.1:8765`).
 
