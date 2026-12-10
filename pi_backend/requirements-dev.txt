@@ -1,0 +1,6 @@
+# Local desktop & CI test dependencies (without requiring Raspberry Pi OS or GPU)
+opencv-python-headless>=4.9.0
+websockets>=12.0
+numpy>=1.26.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

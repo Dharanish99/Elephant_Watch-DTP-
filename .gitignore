@@ -1,9 +1,10 @@
-# ── Node / Expo (DTP_App) ─────────────────────────────────────────────────────
+# ── Node / Expo (mobile) ──────────────────────────────────────────────────────
 node_modules/
 .expo/
 dist/
 web-build/
 server_dist/
+static-build/
 expo-env.d.ts
 *.tsbuildinfo
 .vercel
@@ -15,11 +16,14 @@ __pycache__/
 *.pyd
 *.egg-info/
 .eggs/
+.pytest_cache/
 venv/
 .venv/
 env/
 *.pt          # YOLO model weights (large binary)
 runs/         # YOLO training runs output
+camera_test.jpg
+prediction_test.jpg
 
 # ── Jupyter ───────────────────────────────────────────────────────────────────
 .ipynb_checkpoints/
