@@ -1,12 +1,14 @@
-# ElephantWatch Rebuild Pack
+# ElephantWatch Raspberry Pi Backend
 
 ## Final app contract
 
-The Expo Android app connects to:
+The Expo app connects to:
 
 ```text
 ws://<PI_IP>:8765
 ```
+
+> **Quick local evaluation without Raspberry Pi hardware:** Run `python main.py --demo --host 127.0.0.1` from this directory (using `requirements-dev.txt`) to start a synthetic camera stream and detector on port `8765`.
 
 The Pi backend sends:
 
@@ -116,11 +118,12 @@ mkdir -p ~/elephant-watch-pi
 cd ~/elephant-watch-pi
 ```
 
-Copy these files into the folder:
+Copy or run from `pi_backend/` in this repository (adding your trained `best.pt` when using real YOLO inference):
 
 ```text
 main.py
 requirements.txt
+requirements-dev.txt
 test_camera.py
 test_model.py
 best.pt
@@ -156,6 +159,12 @@ source venv/bin/activate
 python test_camera.py --backend opencv --camera-index 0
 ```
 
+For synthetic local test (no camera required):
+
+```bash
+python test_camera.py --backend synthetic
+```
+
 Expected output:
 
 ```text
@@ -180,6 +189,12 @@ prediction_test.jpg
 ---
 
 ## Run backend
+
+For synthetic local evaluation (no Pi camera or `best.pt` required):
+
+```bash
+python main.py --demo --host 127.0.0.1
+```
 
 For Pi Camera Module:
 
@@ -257,7 +272,7 @@ YOLO_IMGSZ=640 TARGET_FPS=3 JPEG_QUALITY=70 python main.py
 ### App cannot connect
 - Phone and Pi must be on same Wi-Fi.
 - Use `hostname -I` to get Pi IP.
-- Backend must run on port `8765`.
+- Backend must run on port `8765` (override with `WS_PORT` or `--port` if needed).
 - Android may block cleartext `ws://`; enable cleartext traffic in Expo Android config.
 
 ### Camera fails

@@ -1,0 +1,51 @@
+{
+  "note": "Synthetic demo API responses and WebSocket alert captured locally",
+  "api_status": {
+    "status": "online",
+    "alertCount": 5,
+    "nodeCount": 6
+  },
+  "api_nodes_sample": [
+    {
+      "id": "n1",
+      "node_id": "NODE-001",
+      "latitude": -2.652,
+      "longitude": 37.26,
+      "last_detection_timestamp": "2026-12-10T09:05:40.001Z",
+      "is_active": true
+    },
+    {
+      "id": "n2",
+      "node_id": "NODE-002",
+      "latitude": -2.649,
+      "longitude": 37.258,
+      "last_detection_timestamp": "2026-12-10T01:25:40.001Z",
+      "is_active": true
+    }
+  ],
+  "api_alerts_sample": [
+    {
+      "id": "1",
+      "timestamp": "2026-12-10T09:07:40.000Z",
+      "confidence": 0.94,
+      "image_url": "https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=600&q=80",
+      "latitude": -2.6527,
+      "longitude": 37.2606
+    },
+    {
+      "id": "2",
+      "timestamp": "2026-12-10T06:25:40.000Z",
+      "confidence": 0.87,
+      "image_url": "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600&q=80",
+      "latitude": -2.6512,
+      "longitude": 37.2598
+    }
+  ],
+  "pi_websocket_alert": {
+    "type": "ELEPHANT_DETECTED",
+    "confidence": 0.89,
+    "count": 1,
+    "timestamp": "2026-12-10T09:25:41Z",
+    "message": "Elephant spotted near camera. Count: 1, confidence: 0.89"
+  }
+}
